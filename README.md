@@ -40,11 +40,7 @@ Suppose the left peg is full and the last loose ring sits above the left jet. Di
 
 ## Train a policy
 
-Training begins with **one ring** and works toward **15 on the same three pegs**. To advance, the median of the last 20 completed attempts at the current load must beat the target. An attempt can span many optimizer updates.
-
-| Rings | 1–5 | 6 | 7 | 10 | 15 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Target | 1:00 | 1:12 | 1:24 | 2:00 | 3:00 |
+Training starts with **one ring** and works toward **15 on the same three pegs**. Every stage has the same **1:00 target**. The robot advances when the median time of its last 20 completed attempts at that stage is under one minute. An attempt can span many optimizer updates.
 
 Stop the demo first. Use Python 3.12 on Linux, macOS or WSL with Node available in the same shell. From the repository root, start the trainer in one terminal.
 

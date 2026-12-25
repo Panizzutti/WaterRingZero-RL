@@ -58,4 +58,4 @@ The actor uses up to 20 temporal-difference residuals within that update. Each s
 
 The [PyTorch update](../training/ppo.py) reuses the masks, temperature and biases from sampling. It checks the original log probabilities against the JavaScript worker before taking a gradient step. A discrepancy above 0.001 stops the update.
 
-The [curriculum](../training/curriculum.py) advances only after 20 completed attempts at the same load. The median must be strictly below 60 + 12 × max(0, rings − 5) seconds. Training continues at 15 rings.
+The [curriculum](../training/curriculum.py) advances only after 20 completed attempts at the same load. The median must be strictly below 60 seconds at every stage. Training continues at 15 rings.

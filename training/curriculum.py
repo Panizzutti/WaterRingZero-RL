@@ -4,7 +4,7 @@ import statistics
 
 
 def target(rings):
-    return 60 + 12 * max(0, rings - 5)
+    return 60
 
 
 def configure(s):
@@ -16,7 +16,7 @@ def configure(s):
     s.update(
         curriculumMaxRings=15,
         curriculumWindow=20,
-        curriculumStepSeconds=12,
+        curriculumStepSeconds=0,
         curriculumTargetSeconds=target(s["curriculumRings"]),
         holdSeconds=1,
     )

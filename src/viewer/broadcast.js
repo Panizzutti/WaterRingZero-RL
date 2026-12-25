@@ -117,14 +117,7 @@ export function createBroadcast(format, tank, camera) {
     set('target', '< ' + clock(target))
     set('first', times.length ? 'Oldest' : '')
     set('latest', times.length ? 'Latest  ' + clock(Math.round(times.at(-1))) : '')
-    set(
-      'rule',
-      stage < 15
-        ? stage < 5
-          ? 'Beat target → +1 ring'
-          : 'Beat target → +1 ring, +12s'
-        : 'Final stage · 15 rings',
-    )
+    set('rule', stage < 15 ? 'Beat target → +1 ring' : 'Final stage · 15 rings')
     const ceiling = Math.max(target, ...times) * 1.12
     const y = (t) => 76 - (72 * t) / ceiling
     fields.goalLine.setAttribute('d', 'M0 ' + y(target) + 'H240')

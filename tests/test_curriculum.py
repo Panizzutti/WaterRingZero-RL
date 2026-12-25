@@ -5,7 +5,6 @@ from training.curriculum import configure, record_finish, target
 
 class TestCurriculum(unittest.TestCase):
     def test_curriculum(self):
-        assert [target(i) for i in [5, 6, 7, 15]] == [60, 72, 84, 180]
         s = dict(episodes=0, started=10)
         configure(s)
 
@@ -24,6 +23,7 @@ class TestCurriculum(unittest.TestCase):
 
         for n in range(1, 16):
             assert s["curriculumRings"] == n
+            self.assertEqual(s["curriculumTargetSeconds"], 60)
             for i in range(10):
                 result(target(n) + 1)
                 result(0, False)
@@ -38,3 +38,16 @@ class TestCurriculum(unittest.TestCase):
         print(
             "PASS strict rolling median, completed attempts, durations and final stage"
         )
+
+    def test_resume_replaces_previous_target(self):
+        state = dict(
+            episodes=200,
+            started=1,
+            curriculumRings=10,
+            curriculumTargetSeconds=120,
+            curriculumStepSeconds=12,
+        )
+        configure(state)
+        self.assertEqual(state["curriculumRings"], 10)
+        self.assertEqual(state["curriculumTargetSeconds"], 60)
+        self.assertEqual(state["curriculumStepSeconds"], 0)
