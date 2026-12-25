@@ -1,0 +1,13 @@
+{
+  "name": "waterringzero-rl",
+  "description": "A water ring toss simulator with a physics-guided PPO controller",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/viewer/watch.js --demo",
+    "watch": "node src/viewer/watch.js",
+    "test": "node --test tests/check-*.mjs tests/check-*.js",
+    "measure": "node tools/rise.mjs"
+  }
+}

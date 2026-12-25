@@ -1,0 +1,231 @@
+.moves {
+  position: relative;
+  --left: #62e8c0;
+  --right: #a4aaff;
+  --track: 21px;
+  --gutter: 39px;
+  --space: 4px;
+  --weight: 1.6px;
+  --stripe: repeating-linear-gradient(123deg, transparent 0 2px, #0b142077 2px 3.5px);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#recent {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  container-type: inline-size;
+}
+.moveHead,
+.moveFoot,
+.moveKey {
+  display: flex;
+  align-items: center;
+}
+.moveHead {
+  gap: 7px;
+  line-height: 18px;
+}
+.moveHead b {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.24px;
+  color: #f5f7fa;
+}
+.moveHead .spanTime {
+  font-size: 11px;
+}
+.moveHead .reward {
+  margin-left: auto;
+  color: #d4d9e3;
+  font-size: 12px;
+}
+.moveGraph {
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr;
+  margin: 9px 0 6px;
+}
+.handLabels {
+  display: grid;
+  align-items: center;
+  grid-template-rows: repeat(2, var(--track));
+  gap: var(--space);
+  font-size: 11px;
+  font-weight: 550;
+}
+.handLabels span:first-child,
+.moveStep i:first-child {
+  color: var(--left);
+}
+.handLabels span:nth-child(2),
+.moveStep i:nth-child(2) {
+  color: var(--right);
+}
+.handLabels span:nth-child(3) {
+  line-height: 20px;
+}
+.movePlot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  border-radius: 3px;
+}
+#recent .movePlot {
+  cursor: crosshair;
+  outline-offset: 3px;
+}
+.moveStep {
+  display: grid;
+  grid-template-rows: repeat(2, var(--track));
+  gap: var(--space);
+  align-items: end;
+  justify-items: center;
+  position: relative;
+  border-radius: 4px;
+}
+.moveStep.recorded:nth-child(5n + 1) {
+  border-radius: 0;
+  box-shadow: inset 1px 0 #ffffff0e;
+}
+.moveStep.recorded i {
+  width: 63%;
+  height: 2px;
+  background: #ffffff20;
+  border-radius: var(--weight);
+}
+.moveStep.recorded i.pressed {
+  height: 94%;
+  background-color: currentColor;
+  box-shadow: inset 0 1px #ffffff42;
+}
+.moveStep.recorded i.half {
+  height: 47%;
+}
+.moveStep.recorded i.slow,
+.moveKey i.slow {
+  background-image: var(--stripe);
+}
+.moveStep.newest {
+  background: #ffffff0b;
+  box-shadow: 0 0 0 1px #ffffff2b;
+}
+.moveStep.picked {
+  background: #ffffff15;
+  box-shadow: 0 0 0 1px #fff9;
+}
+.moveLine {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  pointer-events: none;
+}
+.moveLine path {
+  fill: none;
+  stroke: #9ba9bd;
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.moveStep:is(.landed, .slipped, .mixed):after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 20px;
+  width: 100%;
+  z-index: 1;
+  background: radial-gradient(
+    circle at 50% var(--level),
+    var(--dot, #fafafa) 2.7px,
+    #171a1f 3px 4px,
+    transparent 4.2px
+  );
+}
+.moveStep.landed {
+  --dot: var(--left);
+}
+.moveStep.slipped {
+  --dot: #ff9477;
+}
+.moveKey {
+  gap: 0.4em;
+}
+.moveKey i {
+  height: 0.82em;
+  width: 0.68em;
+  border-radius: 1.4px;
+  background-color: #cdd4df;
+}
+.moveKey i.slow {
+  margin-left: 0.5em;
+}
+.heightKey {
+  display: inline-flex;
+  align-items: baseline;
+  margin-right: 0.45em;
+}
+.heightKey:before {
+  content: '';
+  height: 0.86em;
+  width: 0.8em;
+  margin-right: 0.36em;
+  background:
+    linear-gradient(to top, #cdd4df 50%, transparent 50%) left bottom/38% 100% no-repeat,
+    linear-gradient(#cdd4df, #cdd4df) right bottom/38% 100% no-repeat;
+}
+@container (max-width:278px) {
+  #recent .heightKey {
+    display: none;
+  }
+}
+.moveFoot {
+  justify-content: space-between;
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.moveNet {
+  white-space: nowrap;
+  color: #c5cbd5;
+}
+.moves.releasing .moveKey {
+  display: none;
+}
+.moveTip {
+  position: absolute;
+  bottom: calc(100% - 1.4em);
+  right: 0;
+  left: 0;
+  background: #292f39;
+  border: 1px solid #444c59;
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: #f6fafb;
+  box-shadow: 0 4px 18px #0005;
+  z-index: 2;
+  pointer-events: none;
+}
+.moveTip span {
+  float: right;
+  color: #c4cbd7;
+}
+.moveTip div {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #d5dde7;
+}
+@container (max-width:250px) {
+  .moveHead .spanTime {
+    font-size: 10px;
+  }
+  .moveHead {
+    gap: 4px;
+  }
+  .moveHead b,
+  .moveHead .reward {
+    font-size: 11px;
+  }
+  .moveFoot {
+    font-size: 10px;
+  }
+}

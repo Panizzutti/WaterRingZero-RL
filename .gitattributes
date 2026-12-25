@@ -1,0 +1,9 @@
+* text=auto
+*.js text eol=lf
+*.py text eol=lf
+*.hdr binary
+*.wav binary
+*.jpg binary
+src/viewer/scene/three.*.min.js linguist-vendored
+src/viewer/scene/HDRLoader.js linguist-vendored
+src/viewer/scene/detector.json linguist-generated

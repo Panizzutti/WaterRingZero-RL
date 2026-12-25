@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WaterRingZero · Training live</title>
+  <link rel="stylesheet" href="/moves.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1013;
+      --panel: #171a1f;
+      --line: #2a2e34;
+      --muted: #a3aab6;
+      --mint: #66e4bf;
+      --accent: #ffa580;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #f5f6f7;
+      background: var(--bg);
+      font:
+        14px/1.35 -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      width: min(94vw, 1480px, max(122vh, 1110px));
+      margin: auto;
+      padding: 0 0 16px;
+    }
+    header,
+    .row,
+    nav,
+    h1,
+    #totals,
+    .chartHead,
+    #switches,
+    footer {
+      display: flex;
+      align-items: center;
+    }
+    header,
+    .row,
+    .chartHead,
+    footer {
+      justify-content: space-between;
+    }
+    header {
+      height: clamp(62px, 8vh, 84px);
+    }
+    h1,
+    h2,
+    h3,
+    p,
+    dl,
+    dd {
+      margin: 0;
+    }
+    h1 {
+      font-size: 20px;
+      letter-spacing: -0.75px;
+      gap: 10px;
+      font-weight: 650;
+    }
+    h1 svg {
+      color: var(--mint);
+    }
+    nav,
+    #switches {
+      gap: 9px;
+    }
+    button,
+    a,
+    select {
+      line-height: 1.2;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #1c2026;
+      color: #e0e4eb;
+      border: 1px solid #34383e;
+      border-radius: 8px;
+      padding: 8px 11px;
+      text-decoration: none;
+    }
+    button:hover,
+    a:hover,
+    select:hover {
+      background: #2c3037;
+      color: white;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    canvas:focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 2px;
+    }
+    #live {
+      color: #ffc882;
+      margin-right: 10px;
+      font-size: 13px;
+      font-weight: 550;
+    }
+    #live.on {
+      color: var(--mint);
+    }
+    #live:before {
+      display: inline-block;
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      margin: 0 8px 1px 0;
+      box-shadow: 0 0 0 4px #68e4bf0e;
+    }
+    section {
+      display: grid;
+      grid-template-columns: minmax(0, 2.25fr) minmax(290px, 1fr);
+      gap: 18px;
+    }
+    #tank {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      align-self: center;
+      background: radial-gradient(ellipse at 30% 0%, #248fa9, #0a546e 58%, #05354c);
+      aspect-ratio: 160/134;
+      width: 100%;
+    }
+    #tank canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+    #quality,
+    #tank #camera,
+    #sound,
+    #show,
+    #hide,
+    #expand,
+    #models,
+    .optics #water,
+    .optics #objects {
+      display: none;
+    }
+    .optics #tank {
+      aspect-ratio: 16/9;
+      background: #070809;
+    }
+    .optics #quality,
+    .optics #tank #camera,
+    .optics #sound,
+    .optics #hide,
+    .optics #models,
+    .optics #expand {
+      display: block;
+    }
+    #tank button {
+      position: absolute;
+      z-index: 1;
+      bottom: 14px;
+      background: #0a0c0ed9;
+      border: 1px solid #ffffff3b;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    #sound {
+      left: 14px;
+    }
+    #expand,
+    #show {
+      right: 14px;
+    }
+    #tank button:hover {
+      background: #282b2f;
+    }
+    #tank:fullscreen,
+    .feed #tank {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+    }
+    .feed aside,
+    .feed footer,
+    .feed header,
+    .feed #history,
+    .feed #expand,
+    #tank:fullscreen #expand {
+      display: none;
+    }
+    .feed #show {
+      display: block;
+    }
+    @media (min-aspect-ratio: 2/1) {
+      .feed #tank #camera,
+      .optics #tank:fullscreen #camera {
+        width: 200dvh;
+        margin: auto;
+      }
+    }
+    .feed #tank button,
+    #tank:fullscreen button {
+      transition: opacity 0.25s;
+    }
+    .feed #tank.idle button:not(:focus-visible),
+    #tank:fullscreen.idle button:not(:focus-visible) {
+      opacity: 0;
+    }
+    #tank.idle {
+      cursor: none;
+    }
+    aside,
+    #history {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    aside {
+      padding: clamp(18px, 2vw, 30px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    #game {
+      font-size: clamp(24px, 2vw, 32px);
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+    #time {
+      font: 13px var(--mono);
+      color: #dadde3;
+    }
+    progress {
+      display: block;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      accent-color: var(--mint);
+      border: 0;
+      margin: 13px 0 11px;
+    }
+    progress::-webkit-progress-bar {
+      background: #343941;
+      border-radius: 6px;
+    }
+    progress::-webkit-progress-value {
+      background: var(--mint);
+      border-radius: 6px;
+    }
+    #setup,
+    dt,
+    #totals,
+    .legend,
+    footer {
+      color: var(--muted);
+    }
+    #setup {
+      font-size: 13px;
+    }
+    #setup span + span:before {
+      content: '·';
+      margin: 0 7px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      gap: clamp(12px, 1.8vh, 24px) 12px;
+      padding: clamp(14px, 2.3vh, 26px) 0;
+    }
+    dt {
+      font-size: 13px;
+    }
+    dd {
+      font-weight: 550;
+      font-size: clamp(20px, 1.9vw, 30px);
+      letter-spacing: -0.7px;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    #score {
+      color: var(--mint);
+    }
+    #action {
+      font-size: clamp(17px, 1.55vw, 24px);
+      line-height: 1.65;
+    }
+    #totals {
+      justify-content: space-between;
+      gap: 6px;
+    }
+    #totals div {
+      display: grid;
+      gap: 3px;
+      font-size: 12px;
+    }
+    #totals strong {
+      color: #f3f5f8;
+      font-size: 19px;
+      font-weight: 550;
+    }
+    #history {
+      margin-top: 18px;
+      padding: 18px 24px 12px;
+    }
+    h2 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.45px;
+    }
+    .legend {
+      font-size: 13px;
+      margin: 5px 0 0;
+    }
+    #tabs {
+      display: flex;
+      border-radius: 9px;
+      background: #101216;
+      border: 1px solid var(--line);
+      padding: 3px;
+    }
+    #tabs button {
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 6px;
+    }
+    #tabs button[aria-pressed='true'] {
+      color: white;
+      background: #323740;
+    }
+    #range {
+      font-size: 13px;
+    }
+    #plotBox {
+      height: clamp(140px, 19vh, 242px);
+      position: relative;
+      margin: 10px 0 0;
+    }
+    #plot {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+    #tip {
+      position: absolute;
+      top: 3px;
+      pointer-events: none;
+      padding: 11px 14px;
+      background: #292f37f7;
+      border: 1px solid #ffffff1f;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px #0005;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+    footer {
+      padding: 14px 2px 0;
+      font: 11px var(--mono);
+    }
+    @media (max-width: 940px) {
+      section {
+        grid-template-columns: minmax(0, 1.8fr) minmax(245px, 1fr);
+        gap: 12px;
+      }
+      .optics #tank {
+        aspect-ratio: 1.44;
+      }
+      aside {
+        padding: 15px;
+        gap: 12px;
+      }
+      #history {
+        margin-top: 12px;
+        padding: 16px;
+      }
+      #time {
+        font-size: 11px;
+      }
+      #game {
+        font-size: 21px;
+      }
+      #totals div {
+        font-size: 11px;
+      }
+      nav {
+        gap: 5px;
+      }
+      h1 {
+        font-size: 18px;
+      }
+    }
+    @media (max-width: 780px) {
+      main {
+        width: 94vw;
+      }
+      section {
+        display: flex;
+        flex-direction: column;
+      }
+      header,
+      .chartHead {
+        flex-wrap: wrap;
+        gap: 10px;
+        height: auto;
+        padding: 14px 0;
+      }
+      .chartHead {
+        padding: 0;
+      }
+      nav {
+        flex-wrap: wrap;
+      }
+      #live {
+        margin-right: 4px;
+        font-size: 12px;
+      }
+      button,
+      a,
+      select {
+        padding: 7px;
+        font-size: 12px;
+      }
+      #plotBox {
+        height: 180px;
+      }
+      #totals {
+        justify-content: space-around;
+      }
+      #totals div {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #totals strong {
+        font-size: 16px;
+      }
+      .optics #tank {
+        aspect-ratio: 1.62;
+      }
+      dl {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        padding: 10px 0;
+      }
+      dt {
+        font-size: 12px;
+      }
+      dd,
+      #action {
+        font-size: 17px;
+        line-height: 1.4;
+      }
+      #setup {
+        font-size: 12px;
+      }
+      #time {
+        font-size: 13px;
+      }
+      .legend {
+        font-size: 12px;
+      }
+      #tabs button {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      footer {
+        font-size: 10px;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      #tank button {
+        bottom: 7px;
+        font-size: 11px;
+        padding: 5px 10px;
+      }
+      #expand,
+      #show {
+        right: 7px;
+      }
+      #sound {
+        left: 7px;
+      }
+    }
+    @media (max-width: 550px) {
+      #live {
+        position: absolute;
+        right: 4vw;
+        top: 19px;
+      }
+      nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+      #totals div {
+        display: grid;
+        gap: 2px;
+      }
+      #totals {
+        justify-content: space-between;
+      }
+      #models {
+        max-width: 29vw;
+      }
+      #switches {
+        gap: 5px;
+        width: 100%;
+        justify-content: space-between;
+      }
+      #range {
+        font-size: 12px;
+        max-width: 27vw;
+      }
+      #action {
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      dt {
+        font-size: 11px;
+      }
+      #history {
+        padding: 14px 12px 9px;
+      }
+    }
+    @media (max-width: 550px) {
+      #models {
+        max-width: 22vw;
+      }
+      nav button,
+      nav a,
+      nav select {
+        font-size: 11px;
+        padding: 7px 4px;
+      }
+      nav {
+        gap: 3px;
+      }
+    }
+    @media (orientation: landscape) {
+      .feed #tank #camera:is([data-quality='1080'], [data-quality='720']),
+      .optics #tank:fullscreen #camera:is([data-quality='1080'], [data-quality='720']) {
+        width: min(100vw, 177.7777778dvh);
+        height: min(100dvh, 56.25vw);
+        margin: auto;
+      }
+    }
+    #detections,
+    #visionBar {
+      display: none;
+    }
+    .sensor #tank button {
+      display: none !important;
+    }
+    .sensor #tank #camera,
+    .sensor #tank #detections {
+      width: min(100vw, 177.7777778dvh);
+      height: min(100dvh, 56.25vw);
+      margin: auto;
+    }
+    .sensor #tank {
+      cursor: none;
+      background: #050608;
+    }
+    .vision #tank #detections {
+      display: block;
+    }
+    .vision #tank #camera {
+      visibility: hidden;
+    }
+    .vision #visionBar {
+      position: fixed;
+      bottom: 3vh;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #cad3da;
+      background: #091018ed;
+      border: 1px solid #ffffff26;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font: 13px var(--mono);
+      white-space: nowrap;
+      z-index: 3;
+    }
+    #seenRings {
+      color: #65f4c3;
+    }
+    #seenPegs {
+      color: #ffce67;
+    }
+    @media (max-width: 600px) {
+      .vision #visionBar {
+        font-size: 11px;
+        gap: 8px;
+        padding: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        min-width: 84vw;
+      }
+    }
+    #empty:not([hidden]) {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 7px;
+      min-height: 100%;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    #emptyTitle {
+      font-size: 18px;
+      color: #f5f6f7;
+      font-weight: 550;
+    }
+    #attempt {
+      color: var(--mint);
+      font-size: 14px;
+    }
+    #plot[hidden] {
+      display: none;
+    }
+    #learning {
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+      padding: 12px 0 2px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 620px) {
+      #switches {
+        flex-wrap: wrap;
+      }
+      #tabs button {
+        padding: 5px 6px;
+      }
+    }
+    aside {
+      padding: clamp(14px, 1.55vw, 24px);
+      gap: 12px;
+    }
+    dl {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 10px;
+      padding: 12px 0;
+    }
+    dd,
+    #action {
+      font-size: clamp(17px, 1.48vw, 23px);
+      line-height: 1.25;
+    }
+    #action {
+      font-size: clamp(13px, 1.16vw, 18px);
+    }
+    @media (max-width: 780px) {
+      dl {
+        grid-template-columns: 1fr 1.1fr 1.65fr auto;
+        gap: 8px;
+      }
+      dd,
+      #action {
+        font-size: 15px;
+      }
+      #action {
+        font-size: 13px;
+      }
+      #recent {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 370px) {
+      dl {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    #broadcastLink {
+      display: none;
+    }
+    .optics #broadcastLink {
+      display: block;
+    }
+    @media (max-width: 550px) {
+      .optics nav {
+        gap: 4px;
+      }
+      .optics #quality {
+        max-width: 22vw;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          aria-hidden="true"
+        >
+          <ellipse cx="16" cy="10" rx="13" ry="5.6" />
+          <path d="M3 16c0 7.5 26 7.5 26 0M3 22c0 7.5 26 7.5 26 0" stroke-linecap="round" /></svg
+        >WaterRingZero
+      </h1>
+      <nav>
+        <span id="live">Connecting</span>
+        <select id="quality" aria-label="Render resolution">
+          <option value="auto">Auto HD</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+        </select>
+        <a id="broadcastLink" href="/?view=3d&amp;broadcast=auto">Broadcast</a
+        ><button id="hide">Camera only</button><a id="mode" href="/?view=3d">3D view</a>
+      </nav>
+    </header>
+    <section>
+      <div id="tank">
+        <button id="sound" aria-pressed="false">Sound off</button><button id="show">Live stats</button
+        ><button id="expand">Full screen</button>
+        <canvas id="detections" width="1280" height="720"></canvas
+        ><canvas id="camera" aria-label="Robot chest camera"></canvas><canvas id="water"></canvas
+        ><canvas id="objects"></canvas>
+      </div>
+      <aside>
+        <div>
+          <div class="row">
+            <h2 id="game">Training</h2>
+            <span id="time"></span>
+          </div>
+          <progress aria-label="Rings held" max="15" value="0"></progress>
+          <div id="setup"><span id="family"></span><span id="desc"></span></div>
+        </div>
+        <dl>
+          <div>
+            <dt>On pegs</dt>
+            <dd id="score">—</dd>
+          </div>
+          <div>
+            <dt>Cycle best</dt>
+            <dd id="best">—</dd>
+          </div>
+          <div>
+            <dt>Action</dt>
+            <dd id="action">—</dd>
+          </div>
+          <div>
+            <dt>Presses</dt>
+            <dd id="presses">—</dd>
+          </div>
+        </dl>
+        <div id="recent"></div>
+        <div id="totals">
+          <div>Clears<strong id="wins">—</strong></div>
+          <div>Fastest clear<strong id="fastest">—</strong></div>
+          <div>Training updates<strong id="steps">—</strong></div>
+        </div>
+      </aside>
+    </section>
+    <div id="history">
+      <div class="chartHead">
+        <div>
+          <h2 id="chartTitle">Rings held per update</h2>
+          <p class="legend" id="legend">Waiting for results</p>
+        </div>
+        <div id="switches">
+          <div id="tabs" role="group" aria-label="Chart">
+            <button data-plot="landed" aria-pressed="true">Rings</button
+            ><button data-plot="wins" aria-pressed="false">Finishes</button
+            ><button data-plot="rate" aria-pressed="false">Trend</button
+            ><button data-plot="reward" aria-pressed="false">Reward</button>
+          </div>
+          <select id="range" aria-label="Timeframe">
+            <option value="0">All updates</option>
+            <option value="-1" disabled>Current training</option>
+            <optgroup label="Elapsed time">
+              <option value="h1">Last hour</option>
+              <option value="h6">Last 6 hours</option>
+              <option value="h24">Last 24 hours</option>
+              <option value="h168">Last 7 days</option>
+            </optgroup>
+            <optgroup label="Updates">
+              <option value="50">Last 50</option>
+              <option selected value="100">Last 100</option>
+              <option value="250">Last 250</option>
+              <option value="500">Last 500</option>
+              <option value="1000">Last 1,000</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div id="plotBox">
+        <div hidden id="empty">
+          <strong id="emptyTitle"></strong><span id="attempt"></span><span id="emptyDesc"></span>
+        </div>
+        <canvas
+          id="plot"
+          tabindex="0"
+          role="img"
+          aria-describedby="legend"
+          aria-label="Winning rounds by time. Use arrow keys to explore."
+        ></canvas>
+        <div hidden id="tip" role="status"></div>
+      </div>
+      <div id="learning">
+        A training update covers up to 60 decisions. The robot adds one ring when the median of its last
+        20 finishes beats the stage target.
+      </div>
+    </div>
+    <footer><span id="policy">PPO + physics · 1× speed</span><span id="seed"></span></footer>
+  </main>
+  <div id="visionBar">
+    <b>RGB vision</b><span id="seenRings"></span><span id="seenPegs"></span
+    ><span id="detectorStatus">Loading detector</span><a href="/?view=3d">Exit</a>
+  </div>
+  <script type="module" src="/view.js"></script>
+</html>
